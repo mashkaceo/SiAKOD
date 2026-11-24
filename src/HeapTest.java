@@ -10,6 +10,8 @@ public class HeapTest {
         testReplaceTop();
         testHeapify();
         testJobPriority();
+        testUpdate();
+        testIndexedHeapifyAndReplace();
 
         System.out.println("Все тесты пройдены");
     }
@@ -162,5 +164,74 @@ public class HeapTest {
                 "Последняя работа");
 
         check(null, heap.pop(), "Очередь работ опустела");
+    }
+    private static void testUpdate() {
+        BinaryHeap<Job> heap =
+                new BinaryHeap<Job>(Job.PRIORITY, Job::getId);
+
+        heap.push(new Job("A", 10, 20, 0));
+        heap.push(new Job("B", 8, 20, 1));
+        heap.push(new Job("C", 6, 20, 2));
+        heap.push(new Job("D", 4, 20, 3));
+        heap.push(new Job("E", 2, 20, 4));
+
+        // A находится в корне. Понижаем её срочность.
+        check(true, heap.update("A", new Job("A", 1, 20, 0)),
+                "Изменение корня");
+
+        check("B", heap.peek().getId(),
+                "Корень после понижения срочности");
+
+        // Теперь D — внутренний узел с детьми.
+        // Повышаем срочность: D должна подняться в корень.
+        check(true, heap.update("D", new Job("D", 15, 20, 3)),
+                "Изменение внутреннего элемента");
+
+        check("D", heap.peek().getId(),
+                "Повышение срочности внутреннего элемента");
+
+        check("D", heap.pop().getId(), "Извлечение изменённой работы");
+        check(null, heap.getById("D"), "Удаление ID из индекса");
+
+        check(false, heap.update("D", new Job("D", 100, 1, 3)),
+                "Изменение уже извлечённой работы");
+
+        check(false, heap.update("missing", new Job("missing", 1, 1, 5)),
+                "Изменение отсутствующей работы");
+
+        check(1, heap.getById("A").getUrgency(),
+                "Поиск после перемещений");
+
+        check("B", heap.pop().getId(), "Порядок после изменений: B");
+        check("C", heap.pop().getId(), "Порядок после изменений: C");
+        check("E", heap.pop().getId(), "Порядок после изменений: E");
+        check("A", heap.pop().getId(), "Порядок после изменений: A");
+    }
+
+    private static void testIndexedHeapifyAndReplace() {
+        ArrayList<Job> jobs = new ArrayList<>(Arrays.asList(
+                new Job("A", 1, 10, 0),
+                new Job("B", 5, 10, 1),
+                new Job("C", 3, 10, 2)
+        ));
+
+        BinaryHeap<Job> heap =
+                new BinaryHeap<Job>(jobs, Job.PRIORITY, Job::getId);
+
+        check("B", heap.peek().getId(), "heapify с индексом");
+        check(1, heap.getById("A").getUrgency(), "Индекс после heapify");
+
+        Job oldTop = heap.replaceTop(new Job("D", 2, 10, 3));
+
+        check("B", oldTop.getId(), "Замена вершины с индексом");
+        check(null, heap.getById("B"), "Старый ID удалён");
+        check("D", heap.getById("D").getId(), "Новый ID добавлен");
+
+        heap.update("A", new Job("A", 10, 10, 0));
+        heap.update("D", new Job("D", 8, 10, 3));
+
+        check("A", heap.pop().getId(), "Индекс работает после heapify");
+        check("D", heap.pop().getId(), "Индекс работает после replaceTop");
+        check("C", heap.pop().getId(), "Оставшаяся работа");
     }
 }
