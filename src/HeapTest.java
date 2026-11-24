@@ -9,6 +9,7 @@ public class HeapTest {
         testMaxHeap();
         testReplaceTop();
         testHeapify();
+        testJobPriority();
 
         System.out.println("Все тесты пройдены");
     }
@@ -139,5 +140,27 @@ public class HeapTest {
                             + ", получено " + actual
             );
         }
+    }
+    private static void testJobPriority() {
+        BinaryHeap<Job> heap = new BinaryHeap<Job>(Job.PRIORITY);
+
+        heap.push(new Job("A", 5, 20, 0));
+        heap.push(new Job("B", 9, 30, 1));
+        heap.push(new Job("C", 9, 10, 2));
+        heap.push(new Job("D", 9, 10, 3));
+
+        check("C", heap.pop().getId(),
+                "При одинаковой срочности выбирается меньший объём");
+
+        check("D", heap.pop().getId(),
+                "При равенстве параметров сохраняется порядок поступления");
+
+        check("B", heap.pop().getId(),
+                "Большая срочность важнее меньшего объёма");
+
+        check("A", heap.pop().getId(),
+                "Последняя работа");
+
+        check(null, heap.pop(), "Очередь работ опустела");
     }
 }
