@@ -177,6 +177,7 @@ public class HeapTest {
         heap.push(new Job("D", 4, 20, 3));
         heap.push(new Job("E", 2, 20, 4));
 
+
         check(true, heap.update("A", new Job("A", 1, 20, 0)),
                 "Изменение корня");
 
