@@ -12,6 +12,8 @@ public class HeapTest {
         testJobPriority();
         testUpdate();
         testIndexedHeapifyAndReplace();
+        testJobQueue();
+        testArrivalOrderAndWork();
 
         System.out.println("Все тесты пройдены");
     }
@@ -175,15 +177,12 @@ public class HeapTest {
         heap.push(new Job("D", 4, 20, 3));
         heap.push(new Job("E", 2, 20, 4));
 
-        // A находится в корне. Понижаем её срочность.
         check(true, heap.update("A", new Job("A", 1, 20, 0)),
                 "Изменение корня");
 
         check("B", heap.peek().getId(),
                 "Корень после понижения срочности");
 
-        // Теперь D — внутренний узел с детьми.
-        // Повышаем срочность: D должна подняться в корень.
         check(true, heap.update("D", new Job("D", 15, 20, 3)),
                 "Изменение внутреннего элемента");
 
@@ -233,5 +232,65 @@ public class HeapTest {
         check("A", heap.pop().getId(), "Индекс работает после heapify");
         check("D", heap.pop().getId(), "Индекс работает после replaceTop");
         check("C", heap.pop().getId(), "Оставшаяся работа");
+    }
+    private static void testJobQueue() {
+        JobQueue queue = new JobQueue();
+
+        check(null, queue.take(), "Извлечение из пустой очереди");
+
+        queue.add("A", 5, 20);
+        queue.add("B", 9, 30);
+        queue.add("C", 9, 10);
+
+        check(3, queue.size(), "Размер очереди");
+        check("C", queue.take(), "Выбор по срочности и объёму");
+
+        queue.change("A", 12, 20);
+
+        check("A", queue.take(), "Повышение срочности работы");
+
+        queue.change("A", 100, 1);
+        queue.change("missing", 100, 1);
+
+        check(1, queue.size(), "Изменение отсутствующих работ");
+        check("B", queue.take(), "Оставшаяся работа");
+        check(null, queue.take(), "Очередь опустела");
+
+        queue.add("D", 10, 5);
+        queue.add("E", 8, 5);
+
+        queue.change("D", 1, 5);
+
+        check("E", queue.take(), "Понижение срочности работы");
+        check("D", queue.take(), "Работа после понижения");
+    }
+
+    private static void testArrivalOrderAndWork() {
+        JobQueue queue = new JobQueue();
+
+        queue.add("A", 5, 30);
+        queue.add("B", 5, 20);
+        queue.add("C", 5, 20);
+
+        queue.change("A", 5, 20);
+
+        check("A", queue.take(), "CHANGE сохраняет номер поступления");
+
+        queue.change("B", 5, 40);
+
+        check("C", queue.take(), "Увеличение объёма снижает приоритет");
+        check("B", queue.take(), "Работа с большим объёмом");
+
+        JobQueue secondQueue = new JobQueue();
+
+        secondQueue.add("X", 1, 10);
+        secondQueue.add("Y", 9, 10);
+
+        secondQueue.change("X", 9, 10);
+
+        check("X", secondQueue.take(),
+                "Изменение срочности сохраняет порядок поступления");
+
+        check("Y", secondQueue.take(), "Позже поступившая работа");
     }
 }

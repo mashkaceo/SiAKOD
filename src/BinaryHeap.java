@@ -22,8 +22,6 @@ public class BinaryHeap<T> {
         this(new ArrayList<T>(), comparator, getId);
     }
 
-    // Массив передаётся куче без копирования.
-    // После передачи снаружи его изменять нельзя.
     public BinaryHeap(ArrayList<T> elements,
                       Comparator<T> comparator,
                       Function<T, String> getId) {
