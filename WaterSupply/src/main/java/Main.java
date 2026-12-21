@@ -1,5 +1,7 @@
 import model.Vershina;
 import model.WaterNetwork;
+import algorithm.EdmondsKarp;
+import algorithm.RezultatPotoka;
 
 public class Main {
     public static void main(String[] args) {
@@ -30,5 +32,12 @@ public class Main {
 
         System.out.println("Количество труб: "
                 + network.getPipes().size());
+        EdmondsKarp algorithm = new EdmondsKarp();
+
+        RezultatPotoka result = algorithm.findMaxFlow(network);
+
+        System.out.println("Максимальный поток: "
+                + result.getMaxFlow());
     }
+
 }
