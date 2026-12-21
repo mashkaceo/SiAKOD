@@ -2,6 +2,10 @@ import model.Vershina;
 import model.WaterNetwork;
 import algorithm.EdmondsKarp;
 import algorithm.RezultatPotoka;
+import algorithm.MinRazrez;
+import model.Pipe;
+
+import java.util.List;
 
 public class Main {
     public static void main(String[] args) {
@@ -38,6 +42,23 @@ public class Main {
 
         System.out.println("Максимальный поток: "
                 + result.getMaxFlow());
+        MinRazrez minRazrez = new MinRazrez();
+
+        List<Pipe> cutPipes = minRazrez.findMinCut(
+                network,
+                result.getOstatSet()
+        );
+
+        System.out.println("Минимальный разрез:");
+
+        for (Pipe pipe : cutPipes) {
+            System.out.println(
+                    pipe.getFrom().getName()
+                            + " -> "
+                            + pipe.getTo().getName()
+                            + " (" + pipe.getCapacity() + ")"
+            );
+        }
     }
 
 }
