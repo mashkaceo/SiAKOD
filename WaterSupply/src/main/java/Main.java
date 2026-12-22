@@ -1,22 +1,38 @@
 import model.Vershina;
 import model.WaterNetwork;
-import algorithm.EdmondsKarp;
-import algorithm.RezultatPotoka;
-import algorithm.MinRazrez;
-import model.Pipe;
+import ui.MainFrame;
 
-import java.util.List;
+import javax.swing.SwingUtilities;
 
 public class Main {
+
     public static void main(String[] args) {
+
         WaterNetwork network = new WaterNetwork();
 
-        Vershina source = network.addVertex("Резервуар", 80, 250);
-        Vershina a = network.addVertex("Станция A", 280, 100);
-        Vershina b = network.addVertex("Станция B", 280, 400);
-        Vershina c = network.addVertex("Станция C", 500, 100);
-        Vershina d = network.addVertex("Станция D", 500, 400);
-        Vershina sink = network.addVertex("Посёлок", 700, 250);
+        Vershina source = network.addVertex(
+                "Резервуар", 80, 250
+        );
+
+        Vershina a = network.addVertex(
+                "Станция A", 280, 100
+        );
+
+        Vershina b = network.addVertex(
+                "Станция B", 280, 400
+        );
+
+        Vershina c = network.addVertex(
+                "Станция C", 500, 100
+        );
+
+        Vershina d = network.addVertex(
+                "Станция D", 500, 400
+        );
+
+        Vershina sink = network.addVertex(
+                "Посёлок", 700, 250
+        );
 
         network.setSource(source);
         network.setSink(sink);
@@ -31,34 +47,8 @@ public class Main {
         network.addPipe(c, sink, 20);
         network.addPipe(d, sink, 4);
 
-        System.out.println("Количество вершин: "
-                + network.getVertices().size());
-
-        System.out.println("Количество труб: "
-                + network.getPipes().size());
-        EdmondsKarp algorithm = new EdmondsKarp();
-
-        RezultatPotoka result = algorithm.findMaxFlow(network);
-
-        System.out.println("Максимальный поток: "
-                + result.getMaxFlow());
-        MinRazrez minRazrez = new MinRazrez();
-
-        List<Pipe> cutPipes = minRazrez.findMinCut(
-                network,
-                result.getOstatSet()
+        SwingUtilities.invokeLater(() ->
+                new MainFrame(network)
         );
-
-        System.out.println("Минимальный разрез:");
-
-        for (Pipe pipe : cutPipes) {
-            System.out.println(
-                    pipe.getFrom().getName()
-                            + " -> "
-                            + pipe.getTo().getName()
-                            + " (" + pipe.getCapacity() + ")"
-            );
-        }
     }
-
 }
