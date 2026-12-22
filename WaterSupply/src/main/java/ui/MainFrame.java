@@ -1,10 +1,14 @@
 package ui;
 
+import algorithm.EdmondsKarp;
+import algorithm.MinRazrez;
+import algorithm.RezultatPotoka;
 import model.Pipe;
 import model.WaterNetwork;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.List;
 
 public class MainFrame extends JFrame {
 
@@ -14,6 +18,8 @@ public class MainFrame extends JFrame {
     private JComboBox<String> pipeSelector;
     private JSpinner capacitySpinner;
     private JCheckBox closedCheckBox;
+
+    private JLabel resultLabel;
 
     public MainFrame(WaterNetwork network) {
         this.network = network;
@@ -34,15 +40,18 @@ public class MainFrame extends JFrame {
 
         graphPanel = new GraphPanel(network);
         add(graphPanel, BorderLayout.CENTER);
-        add(createControlPanel(), BorderLayout.SOUTH);
+
+        add(createBottomPanel(), BorderLayout.SOUTH);
 
         setSize(1100, 750);
         setLocationRelativeTo(null);
         setVisible(true);
     }
 
-    private JPanel createControlPanel() {
-        JPanel panel = new JPanel(new FlowLayout());
+    private JPanel createBottomPanel() {
+        JPanel bottom = new JPanel(new BorderLayout());
+
+        JPanel controls = new JPanel(new FlowLayout());
 
         pipeSelector = new JComboBox<>();
 
@@ -64,16 +73,32 @@ public class MainFrame extends JFrame {
         pipeSelector.addActionListener(e -> updateFields());
         applyButton.addActionListener(e -> applyChanges());
 
-        panel.add(new JLabel("Труба:"));
-        panel.add(pipeSelector);
-        panel.add(new JLabel("Пропускная способность:"));
-        panel.add(capacitySpinner);
-        panel.add(closedCheckBox);
-        panel.add(applyButton);
+        controls.add(new JLabel("Труба:"));
+        controls.add(pipeSelector);
+        controls.add(new JLabel("Пропускная способность:"));
+        controls.add(capacitySpinner);
+        controls.add(closedCheckBox);
+        controls.add(applyButton);
+
+        resultLabel = new JLabel(
+                "Максимальный поток: ещё не рассчитан",
+                SwingConstants.CENTER
+        );
+
+        JButton calculateButton = new JButton("Рассчитать поток");
+
+        calculateButton.addActionListener(e -> calculateFlow());
+
+        JPanel results = new JPanel(new FlowLayout());
+        results.add(calculateButton);
+        results.add(resultLabel);
+
+        bottom.add(controls, BorderLayout.NORTH);
+        bottom.add(results, BorderLayout.SOUTH);
 
         updateFields();
 
-        return panel;
+        return bottom;
     }
 
     private void updateFields() {
@@ -102,11 +127,37 @@ public class MainFrame extends JFrame {
         pipe.setClosed(closedCheckBox.isSelected());
 
         network.resetFlows();
+
+        graphPanel.clearCut();
+
+        resultLabel.setText("Максимальный поток: ещё не рассчитан");
+
         graphPanel.repaint();
 
         JOptionPane.showMessageDialog(
                 this,
                 "Изменения успешно применены!"
         );
+    }
+
+    private void calculateFlow() {
+        EdmondsKarp algorithm = new EdmondsKarp();
+
+        RezultatPotoka result = algorithm.findMaxFlow(network);
+
+        MinRazrez minRazrez = new MinRazrez();
+
+        List<Pipe> cutPipes = minRazrez.findMinCut(
+                network,
+                result.getOstatSet()
+        );
+
+        graphPanel.setCutPipes(cutPipes);
+
+        resultLabel.setText(
+                "Максимальный поток: " + result.getMaxFlow()
+        );
+
+        graphPanel.repaint();
     }
 }

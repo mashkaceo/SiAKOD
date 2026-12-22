@@ -6,16 +6,30 @@ import model.WaterNetwork;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 public class GraphPanel extends JPanel {
 
     private final WaterNetwork network;
+    private Set<Pipe> cutPipes = new HashSet<>();
 
     public GraphPanel(WaterNetwork network) {
         this.network = network;
 
         setBackground(Color.WHITE);
         setPreferredSize(new Dimension(850, 550));
+    }
+
+    public void setCutPipes(List<Pipe> pipes) {
+        cutPipes = new HashSet<>(pipes);
+        repaint();
+    }
+
+    public void clearCut() {
+        cutPipes.clear();
+        repaint();
     }
 
     @Override
@@ -37,27 +51,31 @@ public class GraphPanel extends JPanel {
 
     private void drawPipes(Graphics2D g2) {
         for (Pipe pipe : network.getPipes()) {
+
             Vershina from = pipe.getFrom();
             Vershina to = pipe.getTo();
 
             int x1 = from.getX();
             int y1 = from.getY();
-
             int x2 = to.getX();
             int y2 = to.getY();
 
-            g2.setColor(pipe.isClosed()
-                    ? Color.RED
-                    : new Color(90, 90, 90));
-
-            g2.setStroke(new BasicStroke(2));
+            if (pipe.isClosed()) {
+                g2.setColor(Color.RED);
+                g2.setStroke(new BasicStroke(3));
+            } else if (cutPipes.contains(pipe)) {
+                g2.setColor(Color.ORANGE);
+                g2.setStroke(new BasicStroke(5));
+            } else {
+                g2.setColor(Color.GRAY);
+                g2.setStroke(new BasicStroke(2));
+            }
 
             g2.drawLine(x1, y1, x2, y2);
 
             drawArrow(g2, x1, y1, x2, y2);
 
-            String label = pipe.getCapacity()
-                    + " / " + pipe.getFlow();
+            String label = pipe.getCapacity() + " / " + pipe.getFlow();
 
             int centerX = (x1 + x2) / 2;
             int centerY = (y1 + y2) / 2;
@@ -93,6 +111,7 @@ public class GraphPanel extends JPanel {
 
     private void drawVertices(Graphics2D g2) {
         for (Vershina vertex : network.getVertices()) {
+
             int x = vertex.getX();
             int y = vertex.getY();
 
